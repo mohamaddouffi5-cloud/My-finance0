@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Trinity Luxury</title>
+    
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#050505">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg: #050505; --card-bg: #111111;
+            --accent-gold: #d4af37; --accent-red: #ff3e3e;
+            --accent-green: #00ff88; --accent-blue: #007aff;
+            --text-main: #ffffff; --text-dim: #a0a0a0;
+            --glass: rgba(255, 255, 255, 0.03);
+        }
+
+        body {
+            background-color: var(--bg); color: var(--text-main);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0; padding-bottom: 100px; overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* تحسينات الواجهة الفخمة */
+        .page { display: none; padding: env(safe-area-inset-top) 20px 20px; animation: slideUp 0.4s ease; }
+        .active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .premium-header {
+            background: linear-gradient(180deg, rgba(212, 175, 55, 0.08) 0%, rgba(5, 5, 5, 0) 100%);
+            padding: 50px 20px 30px; text-align: center; border-radius: 0 0 40px 40px;
+        }
+
+        .total-val { font-size: 3.2rem; font-weight: 800; margin: 10px 0; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+
+        .luxury-card {
+            background: var(--card-bg); border: 1px solid rgba(255,255,255,0.05);
+            padding: 22px; border-radius: 28px; display: flex;
+            justify-content: space-between; align-items: center; margin-bottom: 12px;
+            transition: all 0.2s; position: relative; overflow: hidden;
+        }
+        .luxury-card:active { transform: scale(0.97); background: #1a1a1a; }
+        .luxury-card::after { content: ''; position: absolute; right: 0; top: 20%; width: 4px; height: 60%; border-radius: 10px; }
+        .card-commit::after { background: var(--accent-red); }
+        .card-invest::after { background: var(--accent-green); }
+        .card-spend::after { background: var(--accent-blue); }
+
+        /* مدخلات البيانات */
+        .input-group { background: var(--card-bg); padding: 25px; border-radius: 35px; border: 1px solid rgba(255,255,255,0.05); }
+        .portion-box {
+            background: rgba(255,255,255,0.02); padding: 20px; border-radius: 22px;
+            margin-bottom: 25px; text-align: center; border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        input, select {
+            width: 100%; background: #000; border: 1px solid #222; padding: 18px;
+            border-radius: 18px; color: white; font-size: 1rem; margin-bottom: 15px; outline: none;
+        }
+
+        .btn-save {
+            width: 100%; padding: 20px; border-radius: 20px; border: none;
+            font-weight: 700; font-size: 1.1rem; background: var(--accent-gold); color: #000;
+        }
+
+        /* سجل العمليات المتقلص */
+        .history-trigger {
+            width: 100%; background: none; border: none; color: var(--text-dim);
+            padding: 20px 10px; display: flex; justify-content: space-between; cursor: pointer;
+        }
+        .history-item {
+            background: var(--glass); padding: 18px; border-radius: 20px; margin-bottom: 10px;
+            display: flex; justify-content: space-between; align-items: center; border-right: 4px solid var(--accent-gold);
+        }
+
+        /* شريط التنقل السفلي */
+        .bottom-nav {
+            position: fixed; bottom: 25px; left: 20px; right: 20px;
+            background: rgba(20, 20, 20, 0.85); backdrop-filter: blur(25px);
+            border-radius: 30px; display: flex; justify-content: space-around;
+            padding: 18px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+        }
+        .nav-link { color: var(--text-dim); font-size: 0.75rem; font-weight: 700; cursor: pointer; letter-spacing: 1px; }
+        .nav-link.active { color: var(--accent-gold); }
+    </style>
+</head>
+<body>
+
+<div id="home" class="page active">
+    <div class="premium-header">
+        <div style="color:var(--text-dim); font-size:0.8rem; letter-spacing:2px;">NET BALANCE</div>
+        <div class="total-val" id="display-income">0.00</div>
+        <button onclick="openPage('دخل')" style="background:var(--glass); border:1px solid rgba(255,255,255,0.1); color:var(--accent-gold); padding:10px 25px; border-radius:100px; font-size:0.8rem;">+ INCOME</button>
+    </div>
+
+    <div style="margin-top:20px;">
+        <div class="luxury-card card-commit" onclick="openPage('التزام')">
+            <div><small style="color:var(--text-dim)">الالتزامات</small><div style="font-size:1.4rem; font-weight:700;" id="dash-commit">0</div></div>
+            <div style="color:var(--accent-red); font-size:1.2rem;">↓</div>
+        </div>
+        <div class="luxury-card card-invest" onclick="openPage('استثمار')">
+            <div><small style="color:var(--text-dim)">الاستثمار</small><div style="font-size:1.4rem; font-weight:700;" id="dash-invest">0</div></div>
+            <div style="color:var(--accent-green); font-size:1.2rem;">↗</div>
+        </div>
+        <div class="luxury-card card-spend" onclick="openPage('مصاريف')">
+            <div><small style="color:var(--text-dim)">المصاريف</small><div style="font-size:1.4rem; font-weight:700;" id="dash-spend">0</div></div>
+            <div style="color:var(--accent-blue); font-size:1.2rem;">↓</div>
+        </div>
+    </div>
+</div>
+
+<div id="entry-page" class="page">
+    <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom:30px;">
+        <h2 id="entry-title" style="margin:0; font-weight:800;"></h2>
+        <span onclick="openPage('home')" style="font-size:1.5rem; color:var(--text-dim)">✕</span>
+    </div>
+
+    <div class="input-group">
+        <div class="portion-box" id="portion-container">
+            <div style="color:var(--text-dim); font-size:0.75rem;">المتبقي من النصيب</div>
+            <div id="remaining-value" style="font-size:1.8rem; font-weight:800; margin:10px 0;">0.00</div>
+            <div style="font-size:0.7rem; color:var(--text-dim)">من أصل: <span id="portion-value">0</span></div>
+        </div>
+
+        <select id="entry-select"></select>
+        <input type="number" id="entry-amount" placeholder="0.00" inputmode="decimal">
+        <button id="save-btn" class="btn-save" onclick="processSave()">حفظ العملية</button>
+    </div>
+
+    <button class="history-trigger" onclick="toggleHistory()">
+        <span>تاريخ العمليات</span> <span id="chev">▼</span>
+    </button>
+    <div id="history-list" style="display:none;"></div>
+</div>
+
+<div id="stats" class="page">
+    <h2 style="text-align:center; font-weight:800; margin-bottom:30px;">Analytics</h2>
+    <div style="background:var(--card-bg); padding:30px; border-radius:35px; border:1px solid rgba(255,255,255,0.05);">
+        <canvas id="triChart"></canvas>
+    </div>
+    <div id="backup-zone" style="margin-top:40px; text-align:center;">
+        <button onclick="exportData()" style="background:none; border:1px solid #333; color:#666; padding:12px; border-radius:15px; font-size:0.8rem;">تصدير نسخة احتياطية (JSON)</button>
+    </div>
+</div>
+
+<nav class="bottom-nav">
+    <div class="nav-link active" id="nav-home" onclick="openPage('home')">OVERVIEW</div>
+    <div class="nav-link" id="nav-stats" onclick="openPage('stats')">ANALYTICS</div>
+</nav>
+
+<script>
+    let db = JSON.parse(localStorage.getItem('luxury_pwa_db')) || { income_logs: [], transactions: [] };
+    let activeCategory = '';
+
+    const catOptions = {
+        'دخل': ['راتب أساسي', 'دخل إضافي', 'مكافأة', 'دين مسترد'],
+        'التزام': ['كراء', 'فواتير', 'ديون', 'إنترنت', 'مصاريف عائلية', 'طوارئ'],
+        'استثمار': ['ذهب', 'أسهم', 'ادخار', 'مشروع', 'تعليم'],
+        'مصاريف': ['أكل', 'نقل', 'صحة', 'ترفيه', 'ملابس', 'أخرى']
+    };
+
+    function formatIntl(num) { return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num); }
+
+    function openPage(cat) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+        if(cat === 'home') { document.getElementById('home').classList.add('active'); document.getElementById('nav-home').classList.add('active'); renderHome(); }
+        else if(cat === 'stats') { document.getElementById('stats').classList.add('active'); document.getElementById('nav-stats').classList.add('active'); renderStats(); }
+        else { activeCategory = cat; document.getElementById('entry-page').classList.add('active'); setupEntry(); }
+    }
+
+    function setupEntry() {
+        document.getElementById('entry-title').innerText = activeCategory;
+        document.getElementById('entry-select').innerHTML = catOptions[activeCategory].map(o => `<option>${o}</option>`).join('');
+        const portionContainer = document.getElementById('portion-container');
+        
+        if(activeCategory !== 'دخل') {
+            portionContainer.style.display = 'block';
+            const third = getTotalIncome() / 3;
+            const remaining = third - getCategorySum(activeCategory);
+            document.getElementById('portion-value').innerText = formatIntl(third);
+            const remDisplay = document.getElementById('remaining-value');
+            remDisplay.innerText = formatIntl(remaining);
+            remDisplay.style.color = remaining < 0 ? 'var(--accent-red)' : 'var(--accent-green)';
+        } else { portionContainer.style.display = 'none'; }
+        renderHistory();
+    }
+
+    function processSave() {
+        const amt = parseFloat(document.getElementById('entry-amount').value);
+        if(!amt || amt <= 0) return;
+        const now = new Date();
+        const entry = { id: Date.now(), category: activeCategory, type: document.getElementById('entry-select').value, amount: amt, 
+                        date: now.toLocaleDateString('en-GB'), time: now.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'}) };
+        if(activeCategory === 'دخل') db.income_logs.unshift(entry);
+        else db.transactions.unshift(entry);
+        saveData();
+        document.getElementById('entry-amount').value = '';
+        setupEntry();
+    }
+
+    function toggleHistory() {
+        const list = document.getElementById('history-list');
+        list.style.display = list.style.display === 'none' ? 'block' : 'none';
+        document.getElementById('chev').innerText = list.style.display === 'none' ? '▼' : '▲';
+    }
+
+    function deleteItem(id, isIncome) {
+        if(confirm('هل أنت متأكد من الحذف؟')) {
+            if(isIncome) db.income_logs = db.income_logs.filter(i => i.id !== id);
+            else db.transactions = db.transactions.filter(t => t.id !== id);
+            saveData(); setupEntry();
+        }
+    }
+
+    function getTotalIncome() { return db.income_logs.reduce((sum, item) => sum + item.amount, 0); }
+    function getCategorySum(cat) { return db.transactions.filter(t => t.category === cat).reduce((sum, t) => sum + t.amount, 0); }
+    function getNetBalance() { return getTotalIncome() - db.transactions.reduce((sum, t) => sum + t.amount, 0); }
+
+    function renderHome() {
+        document.getElementById('display-income').innerText = formatIntl(getNetBalance());
+        document.getElementById('dash-commit').innerText = formatIntl(getCategorySum('التزام'));
+        document.getElementById('dash-invest').innerText = formatIntl(getCategorySum('استثمار'));
+        document.getElementById('dash-spend').innerText = formatIntl(getCategorySum('مصاريف'));
+    }
+
+    function renderHistory() {
+        const list = document.getElementById('history-list');
+        const data = activeCategory === 'دخل' ? db.income_logs : db.transactions.filter(t => t.category === activeCategory);
+        list.innerHTML = data.map(t => `<div class="history-item"><div><b>${t.type}</b><br><small style="color:var(--text-dim)">${t.date} | ${t.time}</small></div><div style="text-align:left"><b>${formatIntl(t.amount)}</b><br><span onclick="deleteItem(${t.id}, ${activeCategory === 'دخل'})" style="color:var(--accent-red); font-size:0.7rem;">Delete</span></div></div>`).join('');
+    }
+
+    function renderStats() {
+        const sums = [getCategorySum('التزام'), getCategorySum('استثمار'), getCategorySum('مصاريف')];
+        const ctx = document.getElementById('triChart').getContext('2d');
+        if(window.myChart) window.myChart.destroy();
+        window.myChart = new Chart(ctx, { type: 'doughnut', data: { labels: ['التزام', 'استثمار', 'مصاريف'], datasets: [{ data: sums, backgroundColor: ['#ff3e3e', '#00ff88', '#007aff'], borderWidth: 0 }] }, options: { cutout: '82%', plugins: { legend: { position: 'bottom', labels: { color: '#aaa', font: { size: 11 } } } } } });
+    }
+
+    function exportData() {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
+        const downloadAnchorNode = document.createElement('a');
+        downloadAnchorNode.setAttribute("href", dataStr);
+        downloadAnchorNode.setAttribute("download", "finance_backup.json");
+        document.body.appendChild(downloadAnchorNode);
+        downloadAnchorNode.click();
+        downloadAnchorNode.remove();
+    }
+
+    function saveData() { localStorage.setItem('luxury_pwa_db', JSON.stringify(db)); }
+    window.onload = renderHome;
+</script>
+</body>
+</html>
